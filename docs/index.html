@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>러시아어 빈도 단어장</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b3fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="러시아어 단어장">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="device.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>러시아어 빈도 단어장</h1>
+    <nav aria-label="화면">
+      <a href="#words" id="nav-words">단어장</a>
+      <a href="#cards" id="nav-cards">카드</a>
+      <a href="#cases" id="nav-cases">격변화</a>
+      <a href="#favorites" id="nav-favorites">즐겨찾기 <b id="favn"></b></a>
+    </nav>
+  </div>
+</header>
+<div id="pwa" hidden><div class="in"><p id="pwa-t" role="status"></p><button id="pwa-b" class="tg" hidden></button><progress id="pwa-p" hidden></progress></div></div>
+
+<main>
+  <section id="view-list">
+    <div class="in"><div class="seg rank" role="group" aria-label="빈도 기준">
+      <button id="r-n">종합 빈도순</button><button id="r-c">회화 빈도순</button>
+    </div></div>
+    <div class="bar"><div class="in">
+      <div class="pos" id="pos" role="group" aria-label="품사"></div>
+      <div class="tools">
+        <label class="search"><span class="sr">단어 검색</span><input id="q" type="search" placeholder="러시아어나 한국어로 검색" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button id="hide" class="tg" aria-pressed="false">뜻 가리기</button>
+        <button id="slow" class="tg" aria-pressed="false">느리게 듣기</button>
+        <button id="run" class="tg">이어 듣기</button>
+      </div>
+    </div></div>
+    <div class="in">
+      <div class="line"><p id="status" role="status">단어를 불러오는 중입니다.</p><button id="ex" class="tg" aria-pressed="true" hidden>예문 보기</button></div>
+      <ol id="list"></ol>
+      <div id="pager" class="pager" hidden>
+        <button id="prev">이전</button>
+        <label><span class="sr">구간 선택</span><select id="page"></select></label>
+        <button id="next">다음</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-cards" hidden>
+    <div class="in deck">
+      <div class="opts">
+        <div class="seg" role="group" aria-label="카드 순서">
+          <button id="o-rand" data-o="rand">랜덤</button><button id="o-freq" data-o="freq">빈도순</button>
+        </div>
+        <label><span class="sr">빈도 기준</span><select id="c-rank"><option value="n">종합 빈도</option><option value="c">회화 빈도</option></select></label>
+        <label><span class="sr">카드에 넣을 단어</span><select id="c-src"><option value="all">전체 단어</option><option value="fav">즐겨찾기만</option></select></label>
+        <label><span class="sr">품사</span><select id="c-pos"></select></label>
+        <label><span class="sr">구간</span><select id="c-range"></select></label>
+      </div>
+      <div class="prog"><span id="c-count" role="status"></span><i><b id="c-bar"></b></i></div>
+      <div class="cardbox">
+        <button id="card" aria-live="polite"></button>
+        <div id="c-x" class="xs"></div>
+        <div class="corner"><button class="ic" id="c-say" aria-label="발음 듣기"></button><button class="ic star" id="c-star" aria-pressed="false" aria-label="즐겨찾기 추가"></button></div>
+      </div>
+      <div class="move">
+        <button class="tg" id="c-prev">이전</button>
+        <button class="tg" id="c-next">다음</button>
+      </div>
+      <div class="sub">
+        <button class="tg" id="c-auto" aria-pressed="false">자동 발음</button>
+        <button class="tg" id="c-slow" aria-pressed="false">느리게 듣기</button>
+        <button class="tg" id="c-re">다시 섞기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-cases" hidden>
+    <div class="in two">
+      <aside>
+        <label class="search"><span class="sr">변화표를 볼 단어 검색</span><input id="cq" type="search" placeholder="변화표를 볼 단어 검색" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div class="pos small" id="cpos" role="group" aria-label="품사"></div>
+        <ul id="clist"></ul>
+      </aside>
+      <article id="table" aria-live="polite"></article>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in">
+  <p>빨간 모음이 강세입니다. ё는 언제나 강세를 받아 따로 부호를 붙이지 않습니다. 모음이 하나뿐인 전치사·접속사·조사는 대개 뒷말에 붙여 약하게 읽으므로 표시하지 않았습니다.</p>
+  <p>종합 빈도는 위키백과·영화 자막·뉴스·책·트위터를 합친 말뭉치에서, 회화 빈도는 영화·드라마 자막(OpenSubtitles 2018)에서 변화형을 원형으로 묶어 계산했고, 인명·지명은 뺐습니다. 회화 순위에서는 외화를 옮긴 말투인 호칭(мистер, мисс 등)과 자막 제작자 표기도 뺐습니다. 자막은 외화 번역이 많아 경찰·범죄 관련 말이 실제 대화보다 높게 나옵니다. 종합 순위에서 붙임표가 든 단어(что-то 등)의 자리는 추정값입니다. 발음은 강세를 지정해 만든 합성 음성입니다. 예문과 해석은 이 단어장을 위해 새로 쓴 것입니다.</p>
+  <p>자료: <a href="https://en.openrussian.org">OpenRussian</a>, <a href="https://github.com/rspeer/wordfreq">wordfreq</a>, <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> (CC BY-SA 4.0). 한국어 뜻을 새로 달고 일부 변화형을 고쳤습니다.</p>
+</div></footer>
+<p id="toast" role="status" hidden></p>
+<script src="app.js"></script>
+<script src="pwa.js" defer></script>
+</body>
+</html>
