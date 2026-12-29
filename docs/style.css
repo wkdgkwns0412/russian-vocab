@@ -141,3 +141,15 @@ header .in{padding-top:18px}h1{margin-bottom:6px}nav{width:100%}nav{gap:0}nav a{
 #card,#card:hover{background:none}#card{flex:1;height:auto}#card.back{padding-bottom:12px}
 #c-x{padding:4px 20px 18px;cursor:pointer}#c-x p{padding:8px 0;border-top:1px solid var(--line);flex-flow:column nowrap;align-items:flex-start;gap:0}#c-x .xk{padding-left:25px}
 @media(max-width:760px){#list .xs{grid-column:1/-1;padding-top:4px}.xs button{font-size:16px}.xs p{flex-flow:column nowrap;align-items:flex-start;gap:0;padding-bottom:4px}.xk{margin-left:25px}#c-x .xk{padding-left:0}.cardbox{min-height:clamp(290px,42vh,420px)}#card.back{padding-top:44px;gap:6px}}
+#rail{position:fixed;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:40px;z-index:3;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+#rail::before{content:"";position:absolute;inset:-14px 0}
+#rail:focus-visible{outline-offset:-2px}
+#rail-marks i{position:absolute;right:4px;width:32px;translate:0 -50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:var(--mute)}
+#rail-thumb{position:absolute;right:2px;width:36px;height:28px;translate:0 -50%;border-radius:14px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;line-height:28px;text-align:center}
+#rail.drag{cursor:grabbing}#rail.drag::before{background:var(--wash);border-radius:18px;inset:-14px 0 -14px 2px}
+#rail-tip{position:fixed;right:58px;translate:0 -50%;z-index:6;display:flex;align-items:center;gap:14px;max-width:min(300px,calc(100vw - 76px));padding:12px 18px;border-radius:16px;background:var(--blue);color:#fff;pointer-events:none}
+#rail-tip b{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#rail-tip span{font-size:19px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}#rail-tip i.s{color:inherit}
+#rail-tip small{display:block;font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.railed #list,.railed .line{padding-right:max(0px,calc(42px - max(4vw,16px,(100vw - 1120px)/2)))}
+#list li.hit{animation:hit 1.6s ease-out}@keyframes hit{0%,40%{background:var(--wash)}}
+@media(max-width:760px){.railed #list li{grid-template-columns:34px minmax(0,1fr) auto;column-gap:6px}.railed .ic{width:38px}.railed .tb{width:48px}}

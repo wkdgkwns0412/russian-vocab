@@ -117,7 +117,7 @@ function meta(w){
   if(w.p==='n')return '명사 · '+GEN[w.g];
   return POS[w.p];
 }
-let shown=[],deck=[],at=0,open=false;
+let full=[],shown=[],deck=[],at=0,open=false;
 function chips(box,tabs,cur,count,pick){
   box.innerHTML=tabs.map(([k,l])=>`<button data-p="${k}" aria-pressed="${k===cur}">${l} <small>${count(k)}</small></button>`).join('');
   box.onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
@@ -129,7 +129,7 @@ function draw(){
   const all=hits(q,base.filter(w=>inPos(w,st.pos)));
   const pk=pkey(),np=Math.max(1,Math.ceil(all.length/PAGE));
   let pg=q?0:Math.min(st.pages[pk]||0,np-1);if(q&&draw.q===q)pg=Math.min(draw.p||0,np-1);draw.q=q;draw.p=pg;
-  shown=all.slice(pg*PAGE,pg*PAGE+PAGE);
+  full=all;shown=all.slice(pg*PAGE,pg*PAGE+PAGE);
   $('status').textContent=!all.length?'':q?`검색 결과 ${all.length}개`:`${TABS.find(t=>t[0]===st.pos)[1]} ${all.length}개, ${st.rank==='c'?'영화·드라마 자막에서 많이 나온 순서입니다. 왼쪽 숫자는 회화 순위입니다.':'여러 자료를 합쳐 많이 나온 순서입니다. 왼쪽 숫자는 종합 순위입니다.'}${fav&&all.some(w=>!w[st.rank])?` 줄표(–)는 ${RANK[st.rank]} 1000위 밖입니다.`:''}`;
   $('list').className=(st.hide?'hidek ':'')+(st.ex?'':'noex');$('ex').hidden=!shown.length;
   $('list').innerHTML=shown.map(w=>`<li data-k="${w.key}"><span class="n">${w[st.rank]||'–'}</span>
@@ -140,7 +140,8 @@ function draw(){
   $('pager').hidden=np<2;$('run').hidden=!shown.length;
   $('page').innerHTML=Array.from({length:np},(_,i)=>`<option value="${i}"${i===pg?' selected':''}>${i*PAGE+1}–${Math.min(all.length,(i+1)*PAGE)}번째</option>`).join('');
   $('prev').disabled=pg===0;$('next').disabled=pg===np-1;
-  new Set(shown.map(w=>snd(w)[0])).forEach(p=>pack(p).catch(()=>{}));
+  if(!rail.drag)new Set(shown.map(w=>snd(w)[0])).forEach(p=>pack(p).catch(()=>{}));
+  railBuild();
 }
 function go(p){stop();const q=$('q').value;if(q)draw.p=p;else{st.pages[pkey()]=p;save()}draw();scrollTo({top:0})}
 $('prev').onclick=()=>go(+$('page').value-1);$('next').onclick=()=>go(+$('page').value+1);$('page').onchange=e=>go(+e.target.value);
@@ -161,6 +162,71 @@ $('list').onclick=e=>{
   else if('star'in b.dataset)toggleFav(w.key);
   else if('tab'in b.dataset){st.cur=w.key;save();location.hash='cases'}
 };
+
+/* ---------- 오른쪽 번호 막대: 누른 채 끌면 전체 목록 어디로든 간다. 번호는 목록 왼쪽 숫자와 같다 ---------- */
+const rail={el:$('rail'),i:0,drag:null,hold:0,timer:0,at:-1};
+const listBar=document.querySelector('#view-list .bar'),stuck=()=>(parseFloat(getComputedStyle(listBar).top)||0)+listBar.offsetHeight;
+function railBuild(){
+  const n=full.length,on=!$('q').value&&n>=15;
+  $('view-list').classList.toggle('railed',on);rail.el.hidden=!on;if(!on||rail.drag)return;
+  railPlace();
+  const h=rail.el.clientHeight,no=i=>full[i][st.rank],marks=[[0,no(0)]];
+  let end=n-1;while(end>0&&!no(end))end--; // 즐겨찾기에는 순위 밖 단어가 끝에 올 수 있다
+  for(let r=100;r<=1000;r+=100){const i=full.findIndex(w=>w[st.rank]>=r);if(i>0&&i<end)marks.push([i,r])}
+  if(end>0)marks.push([end,no(end)]);
+  const y=i=>i/(n-1)*h,keep=[];
+  marks.forEach((m,k)=>{if(!k||k===marks.length-1||y(m[0])-y(keep.at(-1)[0])>=20&&y(end)-y(m[0])>=20)keep.push(m)});
+  $('rail-marks').innerHTML=keep.filter(m=>m[1]).map(([i,r])=>`<i style="top:${i/(n-1)*100}%">${r}</i>`).join('');
+  rail.el.setAttribute('aria-valuemax',n);railSync();
+}
+function railPlace(){rail.el.style.top=Math.max(listBar.getBoundingClientRect().bottom,stuck())+22+'px'}
+function railThumb(i){
+  rail.i=i;const w=full[i],r=w[st.rank]||'–';
+  $('rail-thumb').style.top=i/(full.length-1)*100+'%';$('rail-thumb').textContent=r;
+  rail.el.setAttribute('aria-valuenow',i+1);rail.el.setAttribute('aria-valuetext',`${r}번 ${w.w}`);
+}
+function railSync(){ // 지금 맨 위에 보이는 단어로 손잡이를 옮긴다
+  if(rail.el.hidden||rail.drag||!rail.el.offsetParent&&$('view-list').hidden)return;
+  railPlace();if(performance.now()<rail.hold)return;
+  const li=$('list').children,top=stuck()+8;let a=0,b=li.length-1;
+  while(a<b){const m=a+b>>1;li[m].getBoundingClientRect().bottom>top?b=m:a=m+1}
+  railThumb(Math.min(draw.p*PAGE+a,full.length-1));
+}
+function jump(i){
+  const p=Math.floor(i/PAGE);
+  if(p!==draw.p){st.pages[pkey()]=p;draw()}
+  const li=$('list').children[i-p*PAGE];if(!li)return;
+  rail.hold=performance.now()+300;
+  scrollTo({top:li.getBoundingClientRect().top+scrollY-stuck(),behavior:'instant'});
+  $('list').querySelector('.hit')?.classList.remove('hit');li.classList.add('hit');
+}
+function railMove(y){
+  const {top,h}=rail.drag,i=Math.round(Math.min(1,Math.max(0,(y-top)/h))*(full.length-1));
+  const tip=$('rail-tip');tip.style.top=Math.min(top+h,Math.max(top,y))+'px';
+  if(i===rail.at)return;rail.at=i;railThumb(i);
+  const w=full[i];tip.innerHTML=`<b>${w[st.rank]||'–'}</b><span><span lang="ru">${red(w.w)}</span>${st.hide?'':`<small>${esc(w.k)}</small>`}</span>`;
+  clearTimeout(rail.timer);rail.timer=setTimeout(()=>jump(i),90);
+}
+function railEnd(){
+  if(!rail.drag)return;
+  clearTimeout(rail.timer);const i=rail.at;jump(i);rail.drag=null;rail.at=-1;rail.el.classList.remove('drag');$('rail-tip').hidden=true;
+  draw();jump(i);railPlace();railThumb(i);
+}
+rail.el.onpointerdown=e=>{
+  if(e.button||rail.drag)return;e.preventDefault();stop();
+  const r=rail.el.getBoundingClientRect();rail.drag={top:r.top,h:r.height,id:e.pointerId};
+  rail.el.setPointerCapture(e.pointerId);rail.el.classList.add('drag');$('rail-tip').hidden=false;railMove(e.clientY);
+};
+rail.el.onpointermove=e=>{if(rail.drag?.id===e.pointerId)railMove(e.clientY)};
+rail.el.onpointerup=rail.el.onpointercancel=rail.el.onlostpointercapture=e=>{if(rail.drag?.id===e.pointerId)railEnd()};
+rail.el.oncontextmenu=e=>e.preventDefault();
+rail.el.onkeydown=e=>{
+  const n=full.length-1,to={ArrowDown:rail.i+1,ArrowUp:rail.i-1,PageDown:rail.i+PAGE,PageUp:rail.i-PAGE,Home:0,End:n}[e.key];
+  if(to===undefined)return;e.preventDefault();stop();const i=Math.min(n,Math.max(0,to));jump(i);railThumb(i);
+};
+let railTick=0;addEventListener('scroll',()=>{railTick||=requestAnimationFrame(()=>{railTick=0;railSync()})},{passive:true});
+addEventListener('resize',()=>{if(!rail.el.hidden)railBuild()});
+let railHead=0;new ResizeObserver(()=>{const y=$('view-list').offsetTop;if(y!==railHead&&!rail.el.hidden&&!rail.drag){railHead=y;railBuild()}}).observe(document.body); // 위쪽 안내가 뜨거나 사라질 때
 
 /* ---------- 카드: 누르면 뜻, 한 번 더 누르면 다음 장 ---------- */
 $('c-say').innerHTML=ICON.play;$('c-star').innerHTML=ICON.star;

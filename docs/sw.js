@@ -1,5 +1,5 @@
 // build.py가 만든 파일입니다. sw.template.js를 고치세요.
-const SHELL='shell-c089ac1cc8',AUDIO='audio-8c7be5e492',FILES=["app.js", "device.css", "ex.json", "files.json", "fonts/golos-text-cyrillic-wght-normal.woff2", "fonts/golos-text-latin-wght-normal.woff2", "fonts/noto-sans-cyrillic-wght-normal.woff2", "fonts/noto-sans-latin-wght-normal.woff2", "forms.json", "icons/180.png", "icons/192.png", "icons/512.png", "index.html", "manifest.webmanifest", "pwa.js", "style.css", "words.json"];
+const SHELL='shell-05dff637bb',AUDIO='audio-8c7be5e492',FILES=["app.js", "device.css", "ex.json", "files.json", "fonts/golos-text-cyrillic-wght-normal.woff2", "fonts/golos-text-latin-wght-normal.woff2", "fonts/noto-sans-cyrillic-wght-normal.woff2", "fonts/noto-sans-latin-wght-normal.woff2", "forms.json", "icons/180.png", "icons/192.png", "icons/512.png", "index.html", "manifest.webmanifest", "pwa.js", "style.css", "words.json"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(SHELL);
   await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
